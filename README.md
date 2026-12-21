@@ -1,14 +1,28 @@
 # AutoCare Data Platform
 
+[![Integration tests](https://github.com/himanshukawale24/AutoCare-DataPlatform/actions/workflows/integration.yml/badge.svg)](https://github.com/himanshukawale24/AutoCare-DataPlatform/actions/workflows/integration.yml) [![Python unit tests](https://github.com/himanshukawale24/AutoCare-DataPlatform/actions/workflows/tests.yml/badge.svg)](https://github.com/himanshukawale24/AutoCare-DataPlatform/actions/workflows/tests.yml)
+
 **Automotive service analytics across batch, distributed and streaming data warehouse architectures**
 
 AutoCare explores how warehouse architecture changes ingestion latency, analytical queries, operational complexity and scalability. This portfolio edition consolidates a five-member academic project into an independently configurable local demonstration.
 
-> **Status:** Development snapshot. Python unit tests pass; the complete Docker-backed integration has not been executed in the preparation environment. Do not treat sample workflows as production deployments or report speedups without running benchmarks.
+> **Verified:** All three Docker-backed integration jobs and the Python unit tests passed on 21 December 2026. [Integration run #2](https://github.com/himanshukawale24/AutoCare-DataPlatform/actions/runs/50730624072) · [Unit tests run #2](https://github.com/himanshukawale24/AutoCare-DataPlatform/actions/runs/50730624076). This is a validated demonstration, not a production deployment.
 
 ## Automated cloud testing
 
 Open the repository’s **Actions** tab and choose **Integration tests → Run workflow** to validate the three modules on separate hosted Linux runners. Pushes to main also trigger the checks. The workflow generates synthetic data, tests record counts and revenue, exercises SQL queries and refresh behavior, checks Citus worker placement, and verifies Kafka → Spark → ClickHouse ingestion and Grafana provisioning. It cleans up disposable containers and volumes after each job. No Docker installation is required on your computer to run these checks. See workflow logs for actual results; Power BI Desktop and visual dashboard rendering are not covered.
+
+### Verified results
+
+| Check | Result |
+|---|---|
+| Batch snapshot ETL | 10,000 rows; repeatable refresh to 10,001 rows with matching revenue |
+| Distributed warehouse | 100,000 rows; two active workers and repeatable load |
+| Streaming ingestion | 100/100 synthetic events received by ClickHouse; revenue reconciled |
+| Grafana | Data source and dashboard provisioning API checks passed |
+| Python | Six unit tests passed |
+
+The first streaming run exposed an unwritable Spark Ivy dependency cache. The [fix](https://github.com/himanshukawale24/AutoCare-DataPlatform/commit/53bb101c29bdf1972462d89b4bf9a379368abab4) configures an explicit writable cache and detects early container exits. The second run passed without bypassing any integration check. Dashboard visual rendering and production-scale throughput are not verified.
 
 ## Architecture
 
