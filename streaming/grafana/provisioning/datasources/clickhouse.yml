@@ -1,0 +1,15 @@
+apiVersion: 1
+datasources:
+  - name: AutoCare ClickHouse
+    uid: autocare-clickhouse
+    type: grafana-clickhouse-datasource
+    access: proxy
+    isDefault: true
+    jsonData:
+      server: clickhouse
+      port: 8123
+      protocol: http
+      username: autocare
+      defaultDatabase: default
+    secureJsonData:
+      password: ${AUTOCARE_CLICKHOUSE_PASSWORD}

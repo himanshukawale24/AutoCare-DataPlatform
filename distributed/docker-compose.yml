@@ -1,0 +1,32 @@
+name: autocare-distributed
+x-citus: &citus
+  image: citusdata/citus:12.1
+  environment:
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: ${AUTOCARE_POSTGRES_PASSWORD:?Set AUTOCARE_POSTGRES_PASSWORD}
+    PGPASSWORD: ${AUTOCARE_POSTGRES_PASSWORD:?Set AUTOCARE_POSTGRES_PASSWORD}
+    POSTGRES_DB: autocare
+    # Demo cluster only. The bridge network is private; no public worker ports.
+    POSTGRES_HOST_AUTH_METHOD: trust
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U postgres -d autocare"]
+    interval: 5s
+    retries: 30
+    timeout: 5s
+services:
+  coordinator:
+    <<: *citus
+    volumes:
+      - coordinator_data:/var/lib/postgresql/data
+      - ../data:/data:ro
+      - ./sql:/sql:ro
+  worker1:
+    <<: *citus
+    volumes: ["worker1_data:/var/lib/postgresql/data"]
+  worker2:
+    <<: *citus
+    volumes: ["worker2_data:/var/lib/postgresql/data"]
+volumes:
+  coordinator_data:
+  worker1_data:
+  worker2_data:

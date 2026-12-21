@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/*.csv
+*.pbix
+checkpoint/
+.DS_Store
+desktop.ini

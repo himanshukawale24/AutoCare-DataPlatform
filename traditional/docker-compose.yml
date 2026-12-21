@@ -1,0 +1,37 @@
+name: autocare-batch
+services:
+  source_db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${AUTOCARE_POSTGRES_PASSWORD:?Set AUTOCARE_POSTGRES_PASSWORD}
+      POSTGRES_DB: source_db
+    ports: ["127.0.0.1:5434:5432"]
+    volumes:
+      - source_data:/var/lib/postgresql/data
+      - ./sql/source_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./sql/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ../data:/data:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d source_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  warehouse_db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${AUTOCARE_POSTGRES_PASSWORD:?Set AUTOCARE_POSTGRES_PASSWORD}
+      POSTGRES_DB: warehouse_db
+    ports: ["127.0.0.1:5433:5432"]
+    volumes:
+      - warehouse_data:/var/lib/postgresql/data
+      - ./sql/warehouse_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d warehouse_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  source_data:
+  warehouse_data:

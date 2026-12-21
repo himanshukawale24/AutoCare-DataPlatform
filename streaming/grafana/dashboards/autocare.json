@@ -1,0 +1,180 @@
+{
+  "id": null,
+  "uid": "autocare-live",
+  "title": "AutoCare | Live Service Analytics",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Service jobs",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "autocare-clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "autocare-clickhouse"
+          },
+          "rawSql": "SELECT count() AS jobs FROM default.services_stream FINAL",
+          "queryType": "sql",
+          "format": 1
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Total service revenue",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "autocare-clickhouse"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "autocare-clickhouse"
+          },
+          "rawSql": "SELECT sum(amount) AS revenue FROM default.services_stream FINAL",
+          "queryType": "sql",
+          "format": 1
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Cities served",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "autocare-clickhouse"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "autocare-clickhouse"
+          },
+          "rawSql": "SELECT uniqExact(city) AS cities FROM default.services_stream FINAL",
+          "queryType": "sql",
+          "format": 1
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Service jobs by city",
+      "type": "table",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "autocare-clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "autocare-clickhouse"
+          },
+          "rawSql": "SELECT city, count() AS jobs FROM default.services_stream FINAL GROUP BY city ORDER BY jobs DESC",
+          "queryType": "sql",
+          "format": 1
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Jobs by service",
+      "type": "table",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "autocare-clickhouse"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "autocare-clickhouse"
+          },
+          "rawSql": "SELECT service_type, count() AS jobs FROM default.services_stream FINAL GROUP BY service_type ORDER BY jobs DESC",
+          "queryType": "sql",
+          "format": 1
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Events per minute",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "autocare-clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "autocare-clickhouse"
+          },
+          "rawSql": "SELECT toStartOfMinute(event_time) AS time, count() AS events FROM default.services_stream FINAL WHERE event_time >= now() - INTERVAL 1 HOUR GROUP BY time ORDER BY time",
+          "queryType": "sql",
+          "format": 0
+        }
+      ]
+    }
+  ],
+  "tags": [
+    "autocare",
+    "streaming"
+  ]
+}
