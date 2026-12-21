@@ -48,7 +48,7 @@ services:
       clickhouse: {condition: service_healthy}
     volumes:
       - spark_checkpoint:/tmp/autocare-checkpoint
-    command: ["/opt/spark/bin/spark-submit", "--master", "local[2]", "--packages", "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.5", "/opt/autocare/stream_to_clickhouse.py"]
+    command: ["/opt/spark/bin/spark-submit", "--master", "local[2]", "--conf", "spark.jars.ivy=/tmp/autocare-ivy", "--packages", "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.5", "/opt/autocare/stream_to_clickhouse.py"]
   grafana:
     image: grafana/grafana:11.0.0
     depends_on:

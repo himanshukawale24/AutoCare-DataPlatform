@@ -56,13 +56,23 @@ streaming)
   dc up -d --build spark grafana
   python streaming/producer.py --limit 100 --interval 0
   check() { dc exec -T clickhouse clickhouse-client --user autocare --password "$AUTOCARE_CLICKHOUSE_PASSWORD" --query "$1"; }
+  spark_id=$(dc ps --all --quiet spark)
+  [[ -n "$spark_id" ]]
   actual=0
   for attempt in $(seq 1 90); do
+    if [[ "$(docker inspect --format '{{.State.Running}}' "$spark_id")" != true ]]; then
+      echo 'Spark exited before ingestion completed; see container logs' >&2
+      exit 1
+    fi
     actual=$(check 'SELECT count() FROM default.services_stream FINAL') || actual=0
+    echo "Streaming ingestion: $actual/100 events"
     if [[ "$actual" == 100 ]]; then break; fi
     sleep 5
   done
-  [[ "$actual" == 100 ]]
+  if [[ "$actual" != 100 ]]; then
+    echo "Timed out waiting for 100 events; received $actual" >&2
+    exit 1
+  fi
   echo "Verified 100 events through Kafka, Spark and ClickHouse"
   python - <<'PY'
 import csv, decimal, subprocess, os
